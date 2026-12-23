@@ -46,10 +46,10 @@ public/planner/       플래너 스타일, 상품 사진(p/)
 scripts/build-planner.mjs  planner/ → public/planner/app.js, index.html
 ```
 
-## 쿠팡 파트너스 링크로 바꾸기
+## 쿠팡 파트너스 링크
 
-`planner/src/01-state.js`의 기본 상품 11개는 파트너스 링크예요. 줄 끝에 `파트너스 링크 아님`이라고 적힌 10개는 일반 상품 페이지나 검색으로 가요.
-파트너스 대시보드에서 만든 링크(`https://link.coupang.com/a/...`)로 바꾸려면 `DECOR` 아래 `.map`에서 만드는 `link`도 같이 고쳐야 해요.
+`planner/src/01-state.js`의 상품은 모두 파트너스 링크예요. 바꾸려면 그 상품의 `link`를 파트너스 대시보드에서 만든 링크(`https://link.coupang.com/a/...`)로 고쳐요.
+`DECOR`에서 `price`가 있으면 '쿠팡에서 보기', 없으면 '쿠팡에서 찾기'로 나와요.
 
 ## 웹 버전에서 막아 둔 것
 
