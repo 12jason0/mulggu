@@ -42,7 +42,7 @@ const collect = `
       floor: T.sand ? shortName(prod(S.subst)) + ' ' + fmt(T.sand) + 'cm' : '맨바닥',
       items: r.used.map((p) => ({
         id: p.id, name: p.name, short: shortName(p), size: sizeText(p), note: p.memo ?? p.note, price: p.price, cap: p.cap || 0,
-        link: p.link, label: buyLabel(p), img: '/planner/' + p.img,
+        link: p.link, label: buyLabel(p), img: '/planner/' + p.img, about: false,
       })),
     };
   });
@@ -52,6 +52,8 @@ const pure = ['01-state.js', '02-rules.js', '09-looks.js', '11-buy-plans.js'].ma
 // 11번은 끝에서 플래너를 켜니까 구매 목록 함수까지만 써요
 pure[3] = pure[3].slice(0, pure[3].indexOf('function buyList('));
 const data = new Function('window', 'location', 'document', head + pure.join('') + collect)({}, { search: '' }, {});
+// 직접 산 수조는 3D 상품이 아니라서 세트 페이지 목록에만 넣어요
+data.looks.find((l) => l.id === 'my')?.items.unshift({ id: 'my-tank', ...myTank.bought, size: '', note: '', cap: 0, link: '', label: '직접 구매', img: '', about: true });
 writeFileSync(join(root, 'app', 'planner-data.json'), JSON.stringify(data, null, 2) + '\n');
 
 const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;

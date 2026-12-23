@@ -1,5 +1,5 @@
 // ---------- 다른 수조: 사진 따라 꾸미기 ----------
-// fx: 왼쪽 벽 -1 ~ 오른쪽 벽 1, fz: 뒷벽 -1 ~ 앞 유리 1. top: 육지·선반 윗면이 수면보다 몇 cm 위인지. on: 다른 물건 위에 얹기. y: 바닥재 위 높이(cm)
+// fx: 왼쪽 벽 -1 ~ 오른쪽 벽 1, fz: 뒷벽 -1 ~ 앞 유리 1. top: 육지·선반 윗면이 수면보다 몇 cm 위인지. on: 다른 물건 위에 얹기. y: 바닥재 위 높이(cm). 여과기는 in(흡입구)과 out(샤워바) 자리를 따로 적어요
 // 내 수조(my)는 app/content.ts에 사진을 넣어야 보여요. MY_TANK는 scripts/build-planner.mjs가 맨 앞에 붙여요
 const LOOKS = [
   {id:'gold', name:'황금 모래 + 다리 육지', img:'p/look-gold-3d.webp', sand:5, subst:'g-goldsand', water:{k:1.2, min:5, max:9},
@@ -7,7 +7,7 @@ const LOOKS = [
   {id:'dark', name:'나무껍질 배경 + 물속 선반', img:'p/look-dark-3d.webp', sand:0, subst:null, water:{f:0.5},
     items:[{pid:'g-bgbark'}, {pid:'g-screw-shelf', fx:-0.1, fz:-0.3, top:-9}, {pid:'g-drift', fx:-0.14, fz:-0.3, rot:6, on:1}, {pid:'g-pothos', fx:0.1, fz:-0.55}, {pid:'g-sponge', fx:0.8, fz:0.45, role:'filter'}]},
   ...(MY_TANK ? [{id:'my', name:'내 수조', img:MY_TANK.photo, photo:true, tank:MY_TANK.size, sand:1, subst:'c-htn-white-sand', water:{min:20, max:20},
-    items:[{pid:'c-peyto-veranda-l', fx:1, fz:-0.5, top:4.5}, {pid:'c-estar-lamp', fx:0.75, fz:-0.5, y:41.5}, {pid:'c-mobydick-mc55', fx:-1, fz:0.5, y:1.5, rot:90}, {pid:'c-g0959-cave', fx:-0.3, fz:0.24}, {pid:'c-dl-moss-log', fx:0.3, fz:-0.47, rot:15}]}] : [])
+    items:[{pid:'c-peyto-veranda-l', fx:1, fz:-0.5, top:4.5}, {pid:'c-estar-lamp', fx:0.75, fz:-0.5, y:41.5}, {pid:'c-mobydick-mc55', fx:-1, fz:0.5, y:1.5, rot:90}, {pid:'c-qq-bc1500', role:'filter', in:{fx:-1, fz:0.13, y:1}, out:{fx:-0.06, fz:-1, y:10.5}}, {pid:'c-g0959-cave', fx:-0.3, fz:0.24}, {pid:'c-dl-moss-log', fx:0.3, fz:-0.47, rot:15}]}] : [])
 ];
 const okLookImg = lk => okImg(lk.img) || !!lk.photo;
 const lookAlt = lk => lk.name + (lk.photo ? ' 사진' : ' 수조 3D 예시');
@@ -45,13 +45,16 @@ function placeLook(lk){
     if (s.y != null) it.y = s.y;
     if (base && prod(base.pid)) it.y = base.y + prod(base.pid).h;
     if (p.wall) it.side = nearestWall(it.x, it.z).side;
-    if (p.type === 'filter') return;
+    if (p.type === 'filter') {
+      if (!s.in || !s.out) return;
+      for (const k of ['in', 'out']) it[k] = {x:s[k].fx * T.w / 2, z:s[k].fz * T.d / 2, y:s[k].y};
+    }
     clamp(it); placed.push(it); at[i] = it; used.push(p);
   };
   const list = lk.items || [];
   list.forEach((s, i) => {
     if (s.on != null) return;
-    if (s.role === 'filter' && hasFilter) { const d = DECOR.find(q => q.id === s.pid); notes.push(`사진 속 ${d ? d.short : '여과기'} 대신 내 외부여과기를 그대로 썼어요`); return; }
+    if (s.role === 'filter' && hasFilter && !OWNED.has(s.pid)) { const d = DECOR.find(q => q.id === s.pid); notes.push(`사진 속 ${d ? d.short : '여과기'} 대신 내 외부여과기를 그대로 썼어요`); return; }
     put(s, i);
   });
   list.forEach((s, i) => { if (s.on != null) put(s, i, at[s.on]); });

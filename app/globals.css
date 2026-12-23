@@ -470,6 +470,11 @@ h3 {
   text-decoration: none;
 }
 
+.own-buy {
+  color: var(--ink2);
+  font-size: 15px;
+}
+
 .goods .nopic {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -545,6 +550,10 @@ h3 {
 
   .nopic .buy {
     grid-column: 2;
+  }
+
+  .own-buy {
+    align-self: center;
   }
 
   .set .btn {
