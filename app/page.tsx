@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { maker } from './content';
 import data from './planner-data.json';
 import { Tank3D } from './tank-3d';
@@ -38,7 +39,10 @@ export default function Home() {
       <section className="section">
         <div className="wrap">
           <h2>예시 수조</h2>
-          <TankList heading="h3" />
+          <TankList heading="h3" skip={gold.id} />
+          <Link className="more" href="/tanks">
+            예시 수조 전체 보기
+          </Link>
         </div>
       </section>
 

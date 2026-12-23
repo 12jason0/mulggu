@@ -56,7 +56,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {children}
         <footer className="foot">
           <div className="wrap">
-            <p>가격과 크기는 판매 페이지 기준이라 바뀔 수 있어요. 아파 보이면 파충류를 보는 동물병원에 물어봐요</p>
+            <p>가격과 크기는 판매 페이지 기준이라 바뀔 수 있어요</p>
           </div>
         </footer>
       </body>

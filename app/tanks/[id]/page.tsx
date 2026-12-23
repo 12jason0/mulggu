@@ -3,6 +3,17 @@ import { notFound } from 'next/navigation';
 import { myTank } from '../../content';
 import { cm, looks, total, won } from '../../tank-list';
 
+// 플래너용 메모에서 사진·검색 얘기가 있으면 크기 근거 문장만 남겨요
+const sizeNote = (note: string) =>
+  /사진 속|못 찾았어요|찾아 주세요/.test(note)
+    ? note
+        .split('. ')
+        .filter((s) => !/사진 속|못 찾았어요|찾아 주세요/.test(s) && /크기|어림/.test(s))
+        .join('. ')
+    : note;
+// g- 상품 사진은 수조 사진에서 잘라 와 흐려요
+const hasPhoto = (id: string) => !id.startsWith('g-');
+
 type Props = { params: Promise<{ id: string }> };
 
 export const dynamicParams = false;
@@ -26,7 +37,7 @@ export default async function TankPage({ params }: Props) {
       <h1>{l.name}</h1>
       <figure>
         <img className="set-img" src={l.img} alt={l.alt} fetchPriority="high" />
-        {!l.photo && <figcaption className="cap">3D로 그린 그림이에요. 같이 보이는 외부여과기와 히터는 아래 목록에 없어요</figcaption>}
+        {!l.photo && <figcaption className="cap">3D로 그린 그림이에요</figcaption>}
       </figure>
       {id === 'my' && myTank.text && <p className="own">{myTank.text}</p>}
 
@@ -57,8 +68,8 @@ export default async function TankPage({ params }: Props) {
       <p className="cap">이 페이지의 상품 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
       <ul className="goods">
         {l.items.map((p) => (
-          <li key={p.id}>
-            <img src={p.img} alt="" width={72} height={72} loading="lazy" />
+          <li key={p.id} className={hasPhoto(p.id) ? undefined : 'nopic'}>
+            {hasPhoto(p.id) && <img src={p.img} alt="" width={72} height={72} loading="lazy" />}
             <div>
               <h3>{p.name}</h3>
               <p>{p.size}</p>
@@ -68,7 +79,7 @@ export default async function TankPage({ params }: Props) {
                   판매 페이지 기준 {p.cap}L용인데 물은 약 {l.liters}L예요
                 </p>
               )}
-              {p.note && <p className="cap">{p.note}</p>}
+              {sizeNote(p.note) && <p className="cap">{sizeNote(p.note)}</p>}
             </div>
             <a className="buy" href={p.link} target="_blank" rel="noopener sponsored nofollow" aria-label={`${p.name} ${p.label}`}>
               {p.label}

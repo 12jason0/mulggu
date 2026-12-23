@@ -337,6 +337,15 @@ h3 {
   color: var(--ink2);
 }
 
+.more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 20px;
+  color: var(--acc-ink);
+  font-weight: 600;
+}
+
 .maker {
   display: grid;
   gap: 20px;
@@ -461,6 +470,14 @@ h3 {
   text-decoration: none;
 }
 
+.goods .nopic {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.nopic .buy {
+  grid-column: 1;
+}
+
 .buy:hover {
   background: var(--surface);
 }
@@ -496,6 +513,18 @@ h3 {
     gap: 40px 28px;
   }
 
+  /* 카드가 하나면 그림 옆에 글을 둬서 빈칸을 없애요 */
+  .tanks li:only-child {
+    grid-column: 1 / -1;
+  }
+
+  .tanks li:only-child .tank {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 28px;
+  }
+
   .maker {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: 40px;
@@ -508,6 +537,14 @@ h3 {
 
   .buy {
     grid-column: 3;
+  }
+
+  .goods .nopic {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .nopic .buy {
+    grid-column: 2;
   }
 
   .set .btn {

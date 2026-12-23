@@ -72,7 +72,7 @@ function causticMat(){
 // 앞유리 왼쪽 모서리의 cm 눈금자. 0은 모래 위, 수면 높이를 같이 표시해요
 function ruler(T, w){
   const span = T.h - T.sand; if (span <= 0) return null;
-  const ppc = Math.min(16, 2000 / span), W = 150, H = Math.ceil(span * ppc) + 40, c = cv(W, H), g = c.getContext('2d'), y0 = H - 20;
+  const ppc = Math.min(16, 2000 / span), W = 200, H = Math.ceil(span * ppc) + 40, c = cv(W, H), g = c.getContext('2d'), y0 = H - 20;
   g.font = '600 30px "Pretendard Variable", system-ui, sans-serif'; g.textBaseline = 'middle';
   g.shadowColor = 'rgba(0,0,0,0.5)'; g.shadowOffsetY = 1; g.shadowBlur = 2;
   g.fillStyle = 'rgba(255,255,255,0.9)';
