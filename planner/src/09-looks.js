@@ -1,11 +1,16 @@
 // ---------- 다른 수조: 사진 따라 꾸미기 ----------
-// fx: 왼쪽 벽 -1 ~ 오른쪽 벽 1, fz: 뒷벽 -1 ~ 앞 유리 1. top: 육지·선반 윗면이 수면보다 몇 cm 위인지. on: 다른 물건 위에 얹기
+// fx: 왼쪽 벽 -1 ~ 오른쪽 벽 1, fz: 뒷벽 -1 ~ 앞 유리 1. top: 육지·선반 윗면이 수면보다 몇 cm 위인지. on: 다른 물건 위에 얹기. y: 바닥재 위 높이(cm)
+// 내 수조(my)는 app/content.ts에 사진을 넣어야 보여요. MY_TANK는 scripts/build-planner.mjs가 맨 앞에 붙여요
 const LOOKS = [
   {id:'gold', name:'황금 모래 + 다리 육지', img:'p/look-gold-3d.webp', sand:5, subst:'g-goldsand', water:{k:1.2, min:5, max:9},
     items:[{pid:'g-screw-dock', fx:-0.62, fz:-0.5, top:5, rot:15}, {pid:'g-cactus', fx:-0.02, fz:-0.74}, {pid:'g-fern', fx:0.62, fz:-0.52, rot:20}, {pid:'g-cork', fx:0.3, fz:0.14, rot:-18}]},
   {id:'dark', name:'나무껍질 배경 + 물속 선반', img:'p/look-dark-3d.webp', sand:0, subst:null, water:{f:0.5},
-    items:[{pid:'g-bgbark'}, {pid:'g-screw-shelf', fx:-0.1, fz:-0.3, top:-9}, {pid:'g-drift', fx:-0.14, fz:-0.3, rot:6, on:1}, {pid:'g-pothos', fx:0.1, fz:-0.55}, {pid:'g-sponge', fx:0.8, fz:0.45, role:'filter'}]}
+    items:[{pid:'g-bgbark'}, {pid:'g-screw-shelf', fx:-0.1, fz:-0.3, top:-9}, {pid:'g-drift', fx:-0.14, fz:-0.3, rot:6, on:1}, {pid:'g-pothos', fx:0.1, fz:-0.55}, {pid:'g-sponge', fx:0.8, fz:0.45, role:'filter'}]},
+  ...(MY_TANK ? [{id:'my', name:'내 수조', img:MY_TANK.photo, photo:true, tank:MY_TANK.size, sand:3, subst:'c-htn-white-sand', water:{min:17, max:17},
+    items:[{pid:'c-peyto-veranda-l', fx:-0.8, fz:-1, top:4.5}, {pid:'c-estar-lamp', fx:-0.7, fz:-0.65, y:38.5}, {pid:'c-mobydick-mc55', fx:-0.3, fz:-1, y:1.5}, {pid:'c-g0959-cave', fx:-0.55, fz:0.6}, {pid:'c-dl-moss-log', fx:0.43, fz:0}]}] : [])
 ];
+const okLookImg = lk => okImg(lk.img) || !!lk.photo;
+const lookAlt = lk => lk.name + (lk.photo ? ' 사진' : ' 수조 3D 예시');
 const GEAR = ['filter', 'heater', 'lamp', 'sponge'];
 const NEED = {mine:'있음', shop:'사야 함', find:'찾아야 함'};
 const jong = w => { const c = String(w).trim().slice(-1).charCodeAt(0) - 0xac00; return c >= 0 && c < 11172 ? c % 28 : 0; };
@@ -37,6 +42,7 @@ function placeLook(lk){
     const p = ensureProd(s.pid); if (!p || p.type === 'sand') return;
     const it = {uid:S.next++, pid:p.id, x:(s.fx || 0) * T.w / 2, z:(s.fz || 0) * T.d / 2, y:0, rot:((Math.round(s.rot || 0) % 360) + 360) % 360};
     if (s.top != null && (p.type === 'dock' || p.type === 'shelf')) it.y = Math.max(depth + s.top - p.h, 0);
+    if (s.y != null) it.y = s.y;
     if (base && prod(base.pid)) it.y = base.y + prod(base.pid).h;
     if (p.wall) it.side = nearestWall(it.x, it.z).side;
     if (p.type === 'filter') return;
@@ -56,7 +62,7 @@ function placeLook(lk){
 // 내 여과기·히터·램프는 사진에 없어도 그대로 써요. 육지 반대쪽에 흡입구, 뒷벽에 샤워바, 육지 위에 램프
 function placeGear(placed){
   const T = S.tank, w = wa(), got = [];
-  const mine = type => S.lib.find(p => isMine(p) && p.type === type);
+  const mine = type => placed.some(o => prod(o.pid).type === type) ? null : S.lib.find(p => isMine(p) && p.type === type);
   const tops = placed.map(o => ({o, p:prod(o.pid)})).filter(x => x.p && !GEAR.includes(x.p.type) && x.p.type !== 'bg' && !x.p.surface).sort((a, b) => (b.o.y + b.p.h) - (a.o.y + a.p.h));
   const land = tops.find(x => x.p.type === 'dock' && x.o.y + x.p.h > w);
   const side = land && land.o.x > 0 ? -1 : 1;
@@ -105,7 +111,7 @@ function renderLooks(){
     let r = null, meta = '', need = '';
     try { r = placeLook(lk); meta = lookMeta(r); need = needLines(r, lk); } catch (e) { r = null; } finally { S = real; }
     const on = S.look === lk.id;
-    return `<li class="look${on ? ' on' : ''}">${okImg(lk.img) ? `<img src="${esc(lk.img)}" alt="${esc(lk.name)} 수조 3D 예시" loading="lazy">` : ''}<div class="lbody"><div class="lname">${esc(lk.name)}${on ? '<span class="lon">지금 수조</span>' : ''}${lk.user ? `<button type="button" class="ldel" data-ldel="${esc(lk.id)}">지우기</button>` : ''}</div>${meta ? `<div class="lmeta">${meta}</div>` : ''}${need ? `<ul class="lneed">${need}</ul>` : ''}<button type="button" class="primary" data-look="${esc(lk.id)}">이렇게 꾸미기</button></div></li>`;
+    return `<li class="look${on ? ' on' : ''}">${okLookImg(lk) ? `<img src="${esc(lk.img)}" alt="${esc(lookAlt(lk))}" loading="lazy">` : ''}<div class="lbody"><div class="lname">${esc(lk.name)}${on ? '<span class="lon">지금 수조</span>' : ''}${lk.user ? `<button type="button" class="ldel" data-ldel="${esc(lk.id)}">지우기</button>` : ''}</div>${meta ? `<div class="lmeta">${meta}</div>` : ''}${need ? `<ul class="lneed">${need}</ul>` : ''}<button type="button" class="primary" data-look="${esc(lk.id)}">이렇게 꾸미기</button></div></li>`;
   }).join('');
   lookCap();
 }
@@ -129,11 +135,11 @@ function applyLook(id){
 }
 function renderRef(){
   const box = $('ref'), lk = S.look && !S.refHide ? lookOf(S.look) : null;
-  box.hidden = !lk || !okImg(lk.img);
+  box.hidden = !lk || !okLookImg(lk);
   if (box.hidden) return;
   const img = box.querySelector('img');
   if (img.getAttribute('src') !== lk.img) img.src = lk.img;
-  img.alt = lk.name + ' 수조 3D 예시';
+  img.alt = lookAlt(lk);
 }
 // ---------- 찾은 수조 사진 → AI가 물건과 자리를 읽어요 ----------
 let SAMPLE_P = null, LOOKJOB = null;

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 import './globals.css';
 
@@ -39,7 +40,26 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <header className="nav">
+          <div className="wrap">
+            <Link className="logo" href="/">
+              <img src="/icon.svg" alt="" width={24} height={24} />
+              물꾸
+            </Link>
+            <nav aria-label="메뉴">
+              <Link href="/tanks">예시 수조</Link>
+              <a href="/planner">플래너</a>
+            </nav>
+          </div>
+        </header>
+        {children}
+        <footer className="foot">
+          <div className="wrap">
+            <p>가격과 크기는 판매 페이지 기준이라 바뀔 수 있어요. 아파 보이면 파충류를 보는 동물병원에 물어봐요</p>
+          </div>
+        </footer>
+      </body>
     </html>
   );
 }

@@ -20,10 +20,11 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="planner.css">
+<script>if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.classList.add('embed')</script>
 </head>
 <body>
 
-<header class="bar"><h1><a href="/">물꾸</a><span class="sep" aria-hidden="true">/</span>수조 플래너</h1><div class="plans"><select id="plan-sel" aria-label="수조 고르기"></select><button id="plan-new" type="button">새 수조</button></div><div id="stats"></div></header>
+<header class="bar"><h1><a href="/">물꾸</a><span class="sep" aria-hidden="true">/</span>수조 플래너</h1><a class="toplink" href="/tanks">예시 수조</a><div class="plans"><select id="plan-sel" aria-label="수조 고르기"></select><button id="plan-new" type="button">새 수조</button></div><div id="stats"></div></header>
 <div class="app">
 <div id="stage"><div id="tools"><button id="b-buy" type="button" aria-haspopup="dialog">구매 목록</button><button id="lights" type="button" aria-pressed="false">불 끄기</button><button id="undo" type="button">되돌리기</button><button id="home" type="button">처음 시점</button></div><div id="tag"></div><figure id="ref" hidden><img alt=""><figcaption>따라 하는 예시</figcaption><button type="button" id="ref-x" aria-label="사진 닫기">×</button></figure><div id="help"><span class="hm">상품 끌기 옮기기</span><span class="hm">빈 곳 끌기 둘러보기</span><span class="hm"><kbd>Shift</kbd>높이</span><span class="hm"><kbd>R</kbd>돌리기</span><span class="ht">한 손가락 둘러보기 · 두 손가락 확대 · 상품 끌기 옮기기</span></div></div>
 
@@ -74,7 +75,6 @@
 <p class="note" id="plan-msg" aria-live="polite"></p>
 </section>
 <div class="pane">
-<p class="note" id="disc" hidden>이 페이지의 상품 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
 <button id="b-json" class="linkbtn" type="button" hidden>상품 목록 JSON 복사</button>
 <p id="json-msg" class="note"></p>
 <textarea id="json-out" hidden readonly aria-label="상품 목록 JSON"></textarea>
@@ -114,6 +114,7 @@
 </div>
 </section>
 </div>
+<div class="pane"><p class="note" id="disc">이 페이지의 상품 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></div>
 </aside>
 </div>
 

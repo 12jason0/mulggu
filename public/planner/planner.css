@@ -191,3 +191,9 @@ a.find:hover{text-decoration:underline}
 .btnlike .soon{margin-left:8px;background:var(--card)}
 .btnlike[aria-disabled=true]{background:var(--raised);color:var(--mute);cursor:default}
 .btnlike[aria-disabled=true]:active{transform:none}
+.toplink{display:inline-flex;align-items:center;min-height:36px;color:var(--ink2);font-size:14px;text-decoration:none}
+.toplink:hover{color:var(--ink)}
+/* ?embed=1: 3D만 보여요 */
+.embed .bar,.embed #side,.embed #tools,.embed #ref{display:none!important}
+.embed .app{display:block}
+.embed #stage{height:100vh!important}

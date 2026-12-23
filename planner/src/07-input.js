@@ -83,7 +83,7 @@ function nearest(e, px){
   return best;
 }
 function onDown(e){
-  if (!three || e.target !== three.ren.domElement || e.button !== 0) return;
+  if (EMBED || !three || e.target !== three.ren.domElement || e.button !== 0) return;
   const hit = hitItem(e);
   if (!hit) {
     const sx = e.clientX, sy = e.clientY;
@@ -109,7 +109,7 @@ function onDown(e){
 // 마우스를 상품에 올리면 손 모양 커서
 let hoverReq = 0;
 function onHover(e){
-  if (drag || e.buttons || hoverReq || e.pointerType !== 'mouse') return;
+  if (EMBED || drag || e.buttons || hoverReq || e.pointerType !== 'mouse') return;
   const x = e.clientX, y = e.clientY;
   hoverReq = requestAnimationFrame(() => { hoverReq = 0; if (three && !drag) { const h = hitItem({clientX:x, clientY:y}); three.ren.domElement.style.cursor = h ? (h.part === 'can' ? 'pointer' : 'grab') : ''; } });
 }
@@ -302,10 +302,7 @@ function bind(){
   $('tankf').addEventListener('input', applyTank);
   $('presets').addEventListener('click', e => {
     const b = e.target.closest('[data-pi]'); if (!b) return;
-    const [, w, d, h] = PRESETS[+b.dataset.pi], T = S.tank;
-    const sand = Math.min(T.sand, h / 4);
-    let water = Math.min(T.water, h - 3);
-    if (water <= sand) water = sand + Math.min(10, h - sand - 1);
+    const [, w, d, h] = PRESETS[+b.dataset.pi], {sand, water} = fitTank(S.tank, w, d, h);
     [['t-w', w], ['t-d', d], ['t-h', h], ['t-s', sand], ['t-water', water]].forEach(([id, v]) => { $(id).value = v; });
     applyTank();
   });

@@ -8,6 +8,10 @@ const IDX = 'turtle-planner-list';           // 수조 목록 {cur, dark, list:[
 const PRODKEY = 'turtle-planner-products';   // 캡처로 넣은 상품은 모든 수조가 같이 써요
 const OWNKEY = 'turtle-planner-owned';       // 샀어요를 누른 상품
 const LOOKKEY = 'turtle-planner-looks';      // 올린 사진 카드는 모든 수조가 같이 써요
+// 주소로 여는 방법: ?tank=60x45x45, ?look=gold, ?embed=1 (embed는 3D만 돌려 보고 아무것도 저장하지 않아요)
+const QS = new URLSearchParams(location.search);
+const EMBED = QS.get('embed') === '1';
+const keep = (k, v) => { if (!EMBED) localStorage.setItem(k, v); };
 const keyOf = id => id === 'p1' ? KEY : KEY + ':' + id;
 const CP = 'https://www.coupang.com/vp/products/';
 const SAMPLES = [
@@ -23,21 +27,29 @@ const SAMPLES = [
   {id:'c-peyto-heater-55', name:'페이토 세이프티 반합 어항히터 55W', type:'heater', w:6.8, d:3, h:12, ramp:0, price:27580, link:'https://link.coupang.com/a/jE7scoxjK8', page:CP + '7800304526?itemId=21123926892&vendorItemId=88185704126', img:'p/peyto-heater-55.webp', cap:35, model:'pill', tex:'p/peyto-heater-face.webp', note:'판매 페이지 기준 35L 이하 수조용'},
   {id:'c-mimine-slate', short:'판석', name:'미미네데코 판석 소 10×20cm 4장', type:'stone', w:20, d:10, h:1, ramp:0, price:17500, link:'https://link.coupang.com/a/jE7pQMBbNc', page:CP + '6960143387?itemId=29202688328&vendorItemId=96122965194', img:'p/mimine-slate.webp', top:'p/mimine-slate-top.webp', note:'4장 한 묶음 가격, 두께는 표기가 없어 1cm로 잡았어요'}
 ];
+// 여기 있는 상품은 전부 파트너스 링크가 아니에요. 파트너스 링크로 바꾸면 줄 끝 주석을 지워 주세요
 // 사진 속 물건과 닮은 쿠팡 상품 (pid가 있으면 상품 페이지, 없으면 쿠팡 검색). 목록 사진은 따라 한 수조 사진에서 잘라 왔어요
 const DECOR = [
-  {id:'g-screw-dock', short:'부기터 육지', name:'부기터 거북이육지 계단 다리 플랫폼 (중 31×17cm)', type:'dock', model:'screw', w:31, d:17, h:1.5, ramp:22, rampFit:true, q:'부기터 거북이육지 다리 플랫폼', img:'p/g-screw.webp', hint:'나사 다리 4개로 높이를 맞추는 판, 앞쪽에 바닥까지 닿는 계단', note:'사진 속 육지처럼 나사 다리와 계단이 달린 상품이에요. 크기 옵션은 소 21×10, NEW 소 19×16, 중 31×17, 대 42×28cm예요. 계단 길이는 어림했어요'},
-  {id:'g-screw-shelf', short:'부기터 선반', name:'부기터 거북이육지 다리 플랫폼 (물속 선반으로)', type:'shelf', model:'screw', tall:true, w:31, d:17, h:1.5, q:'부기터 거북이육지 다리 플랫폼', img:'p/g-shelf.webp', hint:'나사 다리 4개로 물속 높이에 두는 판, 계단 없음', note:'같은 상품을 다리를 낮춰 물속 쉼터로 써요'},
-  {id:'g-cactus', short:'선인장 조화', name:'수족관 선인장 조화', type:'plant', model:'cactus', w:9, d:9, h:25, q:'인조 선인장 어항 장식', img:'p/g-cactus.webp', hint:'검은 돌 받침에 꽂힌 선인장 모양 조화', note:'쿠팡에서 딱 맞는 상품을 못 찾았어요. 검색 링크로 찾아 주세요. 크기는 사진을 보고 어림했어요'},
-  {id:'g-fern', short:'고사리 조화', name:'수족관 고사리 조화', type:'plant', model:'fern', w:24, d:24, h:18, q:'인조 고사리 수조 장식', img:'p/g-fern.webp', hint:'잎이 길게 퍼지는 고사리 조화', note:'쿠팡에서 딱 맞는 상품을 못 찾았어요. 검색 링크로 찾아 주세요. 크기는 사진을 보고 어림했어요'},
-  {id:'g-cork', pid:'8020019311', short:'코르크보드', name:'파충류 코르크보드 굴피껍질', type:'hide', model:'cork', w:26, d:13, h:5, img:'p/g-cork.webp', hint:'납작하게 휜 나무껍질 조각', note:'은신처나 바닥 장식으로 써요. 크기는 사진을 보고 어림했어요'},
-  {id:'g-drift', pid:'1516143130', short:'맹그로브 유목', name:'모비딕 맹그로브 유목 3p (랜덤 발송)', type:'deco', model:'drift', w:30, d:12, h:8, img:'p/g-drift.webp', hint:'갈색 가지 모양 나무', note:'랜덤 발송이라 모양과 크기가 하나하나 달라요. 크기는 어림했어요'},
-  {id:'g-pothos', pid:'9144034548', short:'스킨답서스', name:'글라스가든 세척 스킨답서스 3뿌리 수경재배', type:'plant', model:'pothos', surface:true, w:22, d:16, h:14, img:'p/g-pothos.webp', hint:'물 위로 하트 모양 잎, 물속으로 흰 뿌리', note:'잎은 물 위로, 뿌리는 물속으로 두는 식물이에요. 높이 5~20cm'},
-  {id:'g-sponge', pid:'72034381', short:'스펀지 여과기', name:'리컴 스펀지 여과기 26L IF-732', type:'sponge', model:'sponge', w:9, d:9, h:8, img:'p/g-sponge.webp', note:'에어펌프에 연결해 써요. 크기는 어림했어요'},
-  {id:'g-bgbark', short:'나무껍질 배경', name:'3D 나무껍질 백스크린', type:'bg', model:'bgbark', w:0, d:2, h:0, q:'어항 입체 백스크린', img:'p/g-bgbark.webp', hint:'뒷벽 전체를 덮는 어두운 나무껍질 판', note:'쿠팡에서 같은 입체 배경은 못 찾았어요. 붙이는 시트지 배경은 많아요'},
-  {id:'g-goldsand', pid:'6169605232', short:'금사', name:'미미네스톤 금사 1mm 3kg', type:'sand', gold:true, w:0, d:0, h:0, img:'p/g-goldsand.webp', hint:'노란 황금색 모래'}
-].map(p => ({...p, ramp:p.ramp || 0, price:0, find:!p.pid, link:p.pid ? 'https://www.coupang.com/vp/products/' + p.pid : 'https://www.coupang.com/np/search?q=' + encodeURIComponent(p.q), note:[p.note, '목록 사진은 따라 한 수조 사진에서 잘라 왔어요. 가격은 쿠팡에서 확인해 주세요'].filter(Boolean).join('. ')}));
+  {id:'g-screw-dock', short:'부기터 육지', name:'부기터 거북이육지 계단 다리 플랫폼 (중 31×17cm)', type:'dock', model:'screw', w:31, d:17, h:1.5, ramp:22, rampFit:true, q:'부기터 거북이육지 다리 플랫폼', img:'p/g-screw.webp', hint:'나사 다리 4개로 높이를 맞추는 판, 앞쪽에 바닥까지 닿는 계단', note:'사진 속 육지처럼 나사 다리와 계단이 달린 상품이에요. 크기 옵션은 소 21×10, NEW 소 19×16, 중 31×17, 대 42×28cm예요. 계단 길이는 어림했어요'},   // 파트너스 링크 아님
+  {id:'g-screw-shelf', short:'부기터 선반', name:'부기터 거북이육지 다리 플랫폼 (물속 선반으로)', type:'shelf', model:'screw', tall:true, w:31, d:17, h:1.5, q:'부기터 거북이육지 다리 플랫폼', img:'p/g-shelf.webp', hint:'나사 다리 4개로 물속 높이에 두는 판, 계단 없음', note:'같은 상품을 다리를 낮춰 물속 쉼터로 써요'},   // 파트너스 링크 아님
+  {id:'g-cactus', short:'선인장 조화', name:'수족관 선인장 조화', type:'plant', model:'cactus', w:9, d:9, h:25, q:'인조 선인장 어항 장식', img:'p/g-cactus.webp', hint:'검은 돌 받침에 꽂힌 선인장 모양 조화', note:'쿠팡에서 딱 맞는 상품을 못 찾았어요. 검색 링크로 찾아 주세요. 크기는 사진을 보고 어림했어요'},   // 파트너스 링크 아님
+  {id:'g-fern', short:'고사리 조화', name:'수족관 고사리 조화', type:'plant', model:'fern', w:24, d:24, h:18, q:'인조 고사리 수조 장식', img:'p/g-fern.webp', hint:'잎이 길게 퍼지는 고사리 조화', note:'쿠팡에서 딱 맞는 상품을 못 찾았어요. 검색 링크로 찾아 주세요. 크기는 사진을 보고 어림했어요'},   // 파트너스 링크 아님
+  {id:'g-cork', pid:'8020019311', short:'코르크보드', name:'파충류 코르크보드 굴피껍질', type:'hide', model:'cork', w:26, d:13, h:5, img:'p/g-cork.webp', hint:'납작하게 휜 나무껍질 조각', note:'은신처나 바닥 장식으로 써요. 크기는 사진을 보고 어림했어요'},   // 파트너스 링크 아님
+  {id:'g-drift', pid:'1516143130', short:'맹그로브 유목', name:'모비딕 맹그로브 유목 3p (랜덤 발송)', type:'deco', model:'drift', w:30, d:12, h:8, img:'p/g-drift.webp', hint:'갈색 가지 모양 나무', note:'랜덤 발송이라 모양과 크기가 하나하나 달라요. 크기는 어림했어요'},   // 파트너스 링크 아님
+  {id:'g-pothos', pid:'9144034548', short:'스킨답서스', name:'글라스가든 세척 스킨답서스 3뿌리 수경재배', type:'plant', model:'pothos', surface:true, w:22, d:16, h:14, img:'p/g-pothos.webp', hint:'물 위로 하트 모양 잎, 물속으로 흰 뿌리', note:'잎은 물 위로, 뿌리는 물속으로 두는 식물이에요. 높이 5~20cm'},   // 파트너스 링크 아님
+  {id:'g-sponge', pid:'72034381', short:'스펀지 여과기', name:'리컴 스펀지 여과기 26L IF-732', type:'sponge', model:'sponge', w:9, d:9, h:8, img:'p/g-sponge.webp', note:'에어펌프에 연결해 써요. 크기는 어림했어요'},   // 파트너스 링크 아님
+  {id:'g-bgbark', short:'나무껍질 배경', name:'3D 나무껍질 백스크린', type:'bg', model:'bgbark', w:0, d:2, h:0, q:'어항 입체 백스크린', img:'p/g-bgbark.webp', hint:'뒷벽 전체를 덮는 어두운 나무껍질 판', note:'쿠팡에서 같은 입체 배경은 못 찾았어요. 붙이는 시트지 배경은 많아요'},   // 파트너스 링크 아님
+  {id:'g-goldsand', pid:'6169605232', short:'금사', name:'미미네스톤 금사 1mm 3kg', type:'sand', gold:true, w:0, d:0, h:0, img:'p/g-goldsand.webp', hint:'노란 황금색 모래'}   // 파트너스 링크 아님
+].map(p => ({...p, memo:p.note || '', ramp:p.ramp || 0, price:0, find:!p.pid, link:p.pid ? 'https://www.coupang.com/vp/products/' + p.pid : 'https://www.coupang.com/np/search?q=' + encodeURIComponent(p.q), note:[p.note, '목록 사진은 따라 한 수조 사진에서 잘라 왔어요. 가격은 쿠팡에서 확인해 주세요'].filter(Boolean).join('. ')}));
 const OLD = {'s-dock':'c-amazon-step-m', 's-hide':'c-nrc-hide-m', 's-heat':'c-peyto-heater-55', 's-slate':'c-mimine-slate'};
 const PRESETS = [['1자', 30, 20, 22], ['자반', 45, 27, 30], ['2자', 60, 30, 36], ['2자 광폭', 60, 45, 45], ['3자', 90, 45, 45], ['4자', 120, 45, 45]];
+// 수조 크기만 바꿔요. 바닥재와 물높이는 새 높이에 맞게 줄여요
+const fitTank = (T, w, d, h) => {
+  const sand = Math.min(T.sand, h / 4);
+  let water = Math.min(T.water, h - 3);
+  if (water <= sand) water = sand + Math.min(10, h - sand - 1);
+  return {...T, w, d, h, sand, water};
+};
 const presetOf = T => PRESETS.find(([, w, d, h]) => T.w === w && T.d === d && T.h === h);
 const defaults = () => ({tank:{w:60, d:45, h:45, sand:3, water:20, shell:6}, lib:SAMPLES.map(p => ({...p})), placed:[], next:1, sel:null, draft:{}});
 const isMine = p => !!p.mine || OWNED.has(p.id) || (!p.tpl && !p.find && !p.shop && !SAMPLES.some(s => s.id === p.id) && !DECOR.some(s => s.id === p.id));
@@ -66,19 +78,19 @@ let PL = {cur:'p1', dark:false, list:[{id:'p1', name:'내 수조'}]}, ULOOKS = [
 const builtIn = id => SAMPLES.some(s => s.id === id) || DECOR.some(s => s.id === id) || UPRODS.some(s => s.id === id);
 const slim = lib => Array.isArray(lib) ? lib.map(p => p && builtIn(p.id) ? {id:p.id} : p) : lib;
 const hydrate = p => ({...(SAMPLES.find(s => s.id === (OLD[p.id] || p.id)) || DECOR.find(s => s.id === p.id) || UPRODS.find(s => s.id === p.id) || p)});
-function save(){ try { localStorage.setItem(keyOf(PL.cur), JSON.stringify({...S, lib:slim(S.lib), prev:S.prev ? {...S.prev, lib:slim(S.prev.lib)} : S.prev})); } catch(e) {} }
+function save(){ try { keep(keyOf(PL.cur), JSON.stringify({...S, lib:slim(S.lib), prev:S.prev ? {...S.prev, lib:slim(S.prev.lib)} : S.prev})); } catch(e) {} }
 function load(id){ try { const t = localStorage.getItem(keyOf(id || PL.cur)); return t ? JSON.parse(t) : null; } catch(e) { return null; } }
 function loadIdx(){
   try { const t = JSON.parse(localStorage.getItem(IDX)); if (t && Array.isArray(t.list) && t.list.length && t.list.every(p => p && typeof p.id === 'string')) return {cur:t.list.some(p => p.id === t.cur) ? t.cur : t.list[0].id, dark:!!t.dark, list:t.list.map(p => ({id:p.id, name:String(p.name || '수조').slice(0, 20)}))}; } catch(e) {}
   return {cur:'p1', dark:false, list:[{id:'p1', name:'내 수조'}]};
 }
-function saveIdx(){ try { localStorage.setItem(IDX, JSON.stringify(PL)); } catch(e) {} }
+function saveIdx(){ try { keep(IDX, JSON.stringify(PL)); } catch(e) {} }
 function loadLooks(){ try { const t = JSON.parse(localStorage.getItem(LOOKKEY)); return Array.isArray(t) ? t : []; } catch(e) { return []; } }
-function saveLooks(){ try { localStorage.setItem(LOOKKEY, JSON.stringify(ULOOKS)); } catch(e) {} }
+function saveLooks(){ try { keep(LOOKKEY, JSON.stringify(ULOOKS)); } catch(e) {} }
 function loadProds(){ try { const t = JSON.parse(localStorage.getItem(PRODKEY)); return Array.isArray(t) ? t.filter(p => p && p.id && p.name && p.type) : []; } catch(e) { return []; } }
-function saveProds(){ try { localStorage.setItem(PRODKEY, JSON.stringify(UPRODS)); return true; } catch(e) { return false; } }
+function saveProds(){ try { keep(PRODKEY, JSON.stringify(UPRODS)); return true; } catch(e) { return false; } }
 function loadOwned(){ try { const t = JSON.parse(localStorage.getItem(OWNKEY)); return new Set(Array.isArray(t) ? t.map(String) : []); } catch(e) { return new Set(); } }
-function saveOwned(){ try { localStorage.setItem(OWNKEY, JSON.stringify([...OWNED])); } catch(e) {} }
+function saveOwned(){ try { keep(OWNKEY, JSON.stringify([...OWNED])); } catch(e) {} }
 function push(snap){ hist.push(snap ?? JSON.stringify(S.placed)); if (hist.length > 60) hist.shift(); }
 
 function extents(it){

@@ -193,7 +193,6 @@ function renderLib(){
   };
   const mine = S.lib.filter(isMine), find = S.lib.filter(p => !isMine(p) && (p.tpl || p.find)), other = S.lib.filter(p => !isMine(p) && !p.tpl && !p.find);
   $('lib').innerHTML = (mine.length ? `<p class="grp">내 물건</p><ul>${mine.map(row).join('')}</ul>` : '') + (find.length ? `<p class="grp">검색해서 찾을 상품</p><ul>${find.map(row).join('')}</ul>` : '') + (other.length ? `<p class="grp">살 수 있는 상품</p><ul>${other.map(row).join('')}</ul>` : '');
-  $('disc').hidden = !S.lib.some(p => /link\.coupang\.com/i.test(p.link || ''));
 }
 function renderSubst(){
   const p = S.subst && prod(S.subst), box = $('subst');

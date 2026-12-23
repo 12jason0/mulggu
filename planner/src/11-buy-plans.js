@@ -88,10 +88,34 @@ function prep(loaded){
   if (!S.land1) { S.land1 = 1; S.placed.forEach(o => { const p = prod(o.pid); if (p && p.hang) { o.y = Math.max(wa() - 1, 0); clamp(o); } }); }
   if (S.looks) { if (S.looks.length && !ULOOKS.length) { ULOOKS = S.looks; saveLooks(); } delete S.looks; }
 }
+// 주소의 ?tank=, ?look=. 이상한 값은 못 본 걸로 해요
+function readUrl(){
+  const m = /^(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)$/i.exec(QS.get('tank') || ''), t = m && m.slice(1).map(Number);
+  return {size:t && t.every(n => n >= 10 && n <= 300) ? t : null, look:lookOf(QS.get('look')) || null};
+}
+// 저장된 수조는 그대로 두고 새 수조로 열어요. 새로고침할 때 또 생기지 않게 주소에서 지워요
+function openUrl(){
+  const u = readUrl();
+  if (u.size || u.look) newPlan(false, u);
+  if (location.search) try { history.replaceState(null, '', location.pathname + location.hash); } catch(e) {}
+}
+// 기본 수조에 주소로 받은 크기를 넣어요
+function urlTank(u){
+  const T = defaults().tank, z = u.look && u.look.tank;
+  return u.size ? fitTank(T, ...u.size) : z ? fitTank(T, z.w, z.d, z.h) : T;
+}
+function startEmbed(){
+  const u = readUrl();
+  S = defaults(); S.tank = urlTank(u); S.gone = [];
+  if (u.look) placeLook(u.look);
+  $('help').textContent = '끌면 돌아가고, 두 손가락으로 확대해요';
+  initThree(); buildTank(); rebuild();
+}
 function start(d){
+  if (EMBED) { startEmbed(); return; }
   PL = loadIdx(); ULOOKS = loadLooks(); UPRODS = loadProds(); OWNED = loadOwned();
   $('f-shape').innerHTML = shapeOpts();
-  prep(d && d.tank ? d : load(PL.cur)); save();
+  prep(d && d.tank ? d : load(PL.cur)); save(); openUrl();
   fillTank(); fillDraft(); fillTurtle(); renderLib(); bind(); renderRef(); renderPlans(); applyRoom(); initThree();
   buildTank(); rebuild(); refresh(); capCheck();
 }
@@ -114,22 +138,24 @@ function switchPlan(id){
   save(); PL.cur = id; saveIdx();
   prep(load(id)); afterSwitch();
 }
-function newPlan(copy){
+function newPlan(copy, url){
   save();
   const base = S, id = 'p' + Date.now().toString(36);
   let s;
   if (copy) { s = JSON.parse(JSON.stringify(base)); s.prev = null; s.look = null; }
   else {
     // 빈 수조: 크기와 거북이 정보, 내가 추가한 상품만 가져가요
-    s = defaults(); s.mine = 1; s.land1 = 1; s.tank = {...base.tank}; s.gone = [...(base.gone || [])];
+    s = defaults(); s.mine = 1; s.land1 = 1; s.tank = url ? {...urlTank(url), shell:base.tank.shell} : {...base.tank}; s.gone = [...(base.gone || [])];
     s.lib = s.lib.filter(p => !s.gone.includes(p.id));
     if (base.turtle) s.turtle = {...base.turtle};
     s.lib.push(...base.lib.filter(p => !builtIn(p.id) && !p.tpl).map(p => ({...p})));
   }
   let n = PL.list.length + 1; while (PL.list.some(p => p.name === '수조 ' + n)) n++;
-  const from = curName(), name = copy ? (from + ' 복사').slice(0, 20) : '수조 ' + n;
+  const from = curName(), lk = url && url.look, name = copy ? (from + ' 복사').slice(0, 20) : lk && !PL.list.some(p => p.name === lk.name) ? lk.name.slice(0, 20) : '수조 ' + n;
   PL.list.push({id, name}); PL.cur = id; saveIdx();
-  prep(s); afterSwitch(copy ? `"${from}"${eul(from)} 복사했어요. 지금 보는 건 "${name}"${ieyo(name)}` : `"${name}"${eul(name)} 만들었어요. 위에서 수조를 골라 오갈 수 있어요`);
+  prep(s);
+  if (lk) { placeLook(lk); S.look = lk.id; }
+  afterSwitch(copy ? `"${from}"${eul(from)} 복사했어요. 지금 보는 건 "${name}"${ieyo(name)}` : `"${name}"${eul(name)} 만들었어요. 위에서 수조를 골라 오갈 수 있어요`);
 }
 function delPlan(){
   if (PL.list.length < 2) return;
