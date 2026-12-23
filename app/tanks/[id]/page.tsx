@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { myTank } from '../../content';
+import { foods, myTank } from '../../content';
 import { cm, looks, total, totalText, won } from '../../tank-list';
 
 // 플래너용 메모에서 사진·검색 얘기가 있으면 크기 근거 문장만 남겨요
@@ -99,6 +99,27 @@ export default async function TankPage({ params }: Props) {
       <p className="cap">
         크기는 가로×앞뒤×높이예요. 판매 페이지 표기나 사진을 보고 어림한 값이라 사기 전에 쿠팡에서 한 번 더 확인해요
       </p>
+      {id === 'my' && foods.length > 0 && (
+        <>
+          <h2>주는 먹이</h2>
+          <ul className="goods">
+            {foods.map((f) => (
+              <li key={f.name} className="nopic">
+                <div>
+                  <h3>{f.name}</h3>
+                  {f.price > 0 && <p>{won(f.price)}</p>}
+                  {f.note && <p className="cap">{f.note}</p>}
+                </div>
+                {f.link && (
+                  <a className="buy" href={f.link} target="_blank" rel="noopener sponsored nofollow" aria-label={`${f.name} 쿠팡에서 보기`}>
+                    쿠팡에서 보기
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       <a className="btn" href={`/planner?look=${l.id}`}>
         이 세트로 꾸미기
       </a>

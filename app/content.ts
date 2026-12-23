@@ -9,10 +9,16 @@ export const maker = {
   turtleAlt: '', // 사진 설명. 예: 육지에 올라온 세줄머드터틀
 };
 
+// 내 수조 페이지의 '주는 먹이'. 비어 있으면 칸이 안 보여요. 합계에는 안 들어가요
+// 예: { name: '먹이 이름', price: 5000, link: 'https://link.coupang.com/a/...', note: '한 줄 메모' },
+export const foods: { name: string; price: number; link: string; note: string }[] = [];
+
 // 예시 수조의 '내 수조'. photo가 비어 있으면 카드, 세트 페이지, 플래너 목록에 모두 안 나와요
 export const myTank = {
   size: { w: 60, d: 45, h: 45 }, // 가로, 앞뒤, 높이 (cm)
   bought: { name: '2자 광폭 수조 60×45×45cm', short: '2자 광폭 수조', price: 130000 }, // 직접 산 수조. 어림한 가격이라 '약'을 붙여요
+  // 3D에는 안 놓고 세트 페이지 상품 목록과 합계에만 넣는 상품
+  extras: [{ name: '아쿠아필 자동급여기 푸드타이머', short: '자동급여기', price: 10320, link: 'https://link.coupang.com/a/jIvuSOtgyW' }],
   photo: '/img/my-tank.webp',
   text: '세줄머드터틀 한 마리가 사는 수조예요. 흰 모래 위 가운데에 돌 은신처와 이끼 통나무를 두고, 오른쪽 뒤에 베란다 육지를 걸어 램프로 비춰요.',
 };

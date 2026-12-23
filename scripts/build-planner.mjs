@@ -52,8 +52,11 @@ const pure = ['01-state.js', '02-rules.js', '09-looks.js', '11-buy-plans.js'].ma
 // 11번은 끝에서 플래너를 켜니까 구매 목록 함수까지만 써요
 pure[3] = pure[3].slice(0, pure[3].indexOf('function buyList('));
 const data = new Function('window', 'location', 'document', head + pure.join('') + collect)({}, { search: '' }, {});
-// 직접 산 수조는 3D 상품이 아니라서 세트 페이지 목록에만 넣어요
-data.looks.find((l) => l.id === 'my')?.items.unshift({ id: 'my-tank', ...myTank.bought, size: '', note: '', cap: 0, link: '', label: '직접 구매', img: '', about: true });
+// 직접 산 수조와 extras는 3D 상품이 아니라서 세트 페이지 목록에만 넣어요
+const listOnly = { size: '', note: '', cap: 0, link: '', label: '쿠팡에서 보기', img: '', about: false };
+const my = data.looks.find((l) => l.id === 'my');
+my?.items.unshift({ ...listOnly, id: 'my-tank', ...myTank.bought, label: '직접 구매', about: true });
+my?.items.push(...myTank.extras.map((p, i) => ({ ...listOnly, id: `my-extra-${i}`, ...p })));
 writeFileSync(join(root, 'app', 'planner-data.json'), JSON.stringify(data, null, 2) + '\n');
 
 const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
