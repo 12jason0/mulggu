@@ -7,7 +7,7 @@ const LOOKS = [
   {id:'dark', name:'나무껍질 배경 + 물속 선반', img:'p/look-dark-3d.webp', sand:0, subst:null, water:{f:0.5},
     items:[{pid:'g-bgbark'}, {pid:'g-screw-shelf', fx:-0.1, fz:-0.3, top:-9}, {pid:'g-drift', fx:-0.14, fz:-0.3, rot:6, on:1}, {pid:'g-pothos', fx:0.1, fz:-0.55}, {pid:'g-sponge', fx:0.8, fz:0.45, role:'filter'}]},
   ...(MY_TANK ? [{id:'my', name:'내 수조', img:MY_TANK.photo, photo:true, tank:MY_TANK.size, sand:3, subst:'c-htn-white-sand', water:{min:17, max:17},
-    items:[{pid:'c-peyto-veranda-l', fx:-0.8, fz:-1, top:4.5}, {pid:'c-estar-lamp', fx:-0.7, fz:-0.65, y:38.5}, {pid:'c-mobydick-mc55', fx:-0.3, fz:-1, y:1.5}, {pid:'c-g0959-cave', fx:-0.55, fz:0.6}, {pid:'c-dl-moss-log', fx:0.43, fz:0}]}] : [])
+    items:[{pid:'c-peyto-veranda-l', fx:1, fz:-0.5, top:4.5}, {pid:'c-estar-lamp', fx:0.75, fz:-0.5, y:38.5}, {pid:'c-mobydick-mc55', fx:-1, fz:0.5, y:1.5, rot:90}, {pid:'c-g0959-cave', fx:-0.3, fz:0.24}, {pid:'c-dl-moss-log', fx:0.3, fz:-0.47, rot:15}]}] : [])
 ];
 const okLookImg = lk => okImg(lk.img) || !!lk.photo;
 const lookAlt = lk => lk.name + (lk.photo ? ' 사진' : ' 수조 3D 예시');
