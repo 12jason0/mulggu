@@ -42,7 +42,7 @@ export default function Home() {
         <div className="wrap">
           <a className="logo" href="/">
             <img src="/icon.svg" alt="" width={24} height={24} />
-            물집사
+            물꾸
           </a>
           <a className="btn btn-sm" href="/planner">
             플래너 열기
@@ -54,7 +54,7 @@ export default function Home() {
         <section className="hero">
           <div className="wrap">
             <div>
-              <p className="eyebrow">거북이 수조 플래너</p>
+              <p className="eyebrow">물꾸 플래너</p>
               <h1>
                 사기 전에
                 <br />
@@ -174,7 +174,7 @@ export default function Home() {
       <footer className="foot">
         <div className="wrap">
           <p>
-            <b>물집사</b> (가칭) · 거북이 수조 플래너
+            <b>물꾸 플래너</b>
           </p>
           <p>가격과 크기는 판매 페이지 기준이라 바뀔 수 있어요. 아파 보이면 파충류를 보는 동물병원에 물어봐요</p>
           <p>상품 링크가 쿠팡 파트너스 링크인 경우, 쿠팡 파트너스 활동의 일환으로 이에 따른 일정액의 수수료를 제공받을 수 있어요</p>

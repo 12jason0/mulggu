@@ -9,13 +9,13 @@ const description =
 
 export const metadata: Metadata = {
   metadataBase: new URL(site),
-  title: { default: '물집사 · 거북이 수조 플래너', template: '%s · 물집사' },
+  title: { default: '물꾸 플래너', template: '%s · 물꾸' },
   description,
   openGraph: {
     type: 'website',
-    siteName: '물집사',
+    siteName: '물꾸',
     locale: 'ko_KR',
-    title: '물집사 · 거북이 수조 플래너',
+    title: '물꾸 플래너',
     description: '사기 전에 내 수조에 실제 크기 3D로 먼저 놓아 봐요',
     images: [{ url: '/og.jpg', width: 1200, height: 630, alt: '원목 받침장 위 수조에 실제 상품을 3D로 놓은 화면' }],
   },

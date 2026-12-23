@@ -1,4 +1,4 @@
-# 물집사 (가칭) · 거북이 수조 플래너
+# 물꾸 플래너
 
 쿠팡에서 파는 육지·은신처·히터를 실제 크기 3D로 내 수조에 놓아 보고, 없는 것만 사러 가는 웹이에요.
 
@@ -21,7 +21,7 @@ npm run build    # 플래너 스크립트를 합친 뒤 next build
 npx vercel --prod
 ```
 
-물어보면 팀은 DoNa, 프로젝트 이름은 `mulzipsa`로 두면 돼요. GitHub에 올려서 Vercel에서 Import 해도 같아요 (Framework: Next.js, 설정 그대로).
+물어보면 팀은 DoNa, 프로젝트 이름은 `mulggu`로 두면 돼요. GitHub에 올려서 Vercel에서 Import 해도 같아요 (Framework: Next.js, 설정 그대로).
 
 ## 폴더
 
