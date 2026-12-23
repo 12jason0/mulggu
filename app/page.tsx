@@ -12,7 +12,7 @@ export default function Home() {
         <div className="wrap">
           <div>
             <h1>사기 전에 내 수조에 놓아 봐요</h1>
-            <p className="lead">60cm 수조에 23cm 은신처면 옆에 37cm 남아요</p>
+            <p className="lead">60cm 수조에 23cm 은신처면 옆에 35.8cm 남아요</p>
             <p className="label" id="sizes">
               내 수조 크기 (가로×앞뒤×높이 cm)
             </p>
