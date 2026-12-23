@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+.vercel
+next-env.d.ts
+*.tsbuildinfo
+.env*
+# 빌드할 때 planner/에서 만들어요
+public/planner/app.js
+public/planner/index.html

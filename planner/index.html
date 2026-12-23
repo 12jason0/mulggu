@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="/planner/">
+<title>거북이 수조 플래너 · 물집사</title>
+<meta name="description" content="쿠팡에서 파는 육지·은신처·히터를 판매 페이지 크기 그대로 3D로 내 거북이 수조에 놓아 보고, 아직 없는 것만 골라 사러 가요">
+<meta name="theme-color" content="#f5f7fa">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="물집사">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="거북이 수조 플래너 · 물집사">
+<meta property="og:description" content="사기 전에 내 수조에 실제 크기 3D로 먼저 놓아 봐요">
+<meta property="og:url" content="%SITE_URL%/planner">
+<meta property="og:image" content="%SITE_URL%/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="planner.css">
+</head>
+<body>
+
+<header class="bar"><h1><a href="/">물집사</a><span class="sep" aria-hidden="true">/</span>거북이 수조 플래너</h1><div class="plans"><select id="plan-sel" aria-label="수조 고르기"></select><button id="plan-new" type="button">새 수조</button></div><div id="stats"></div></header>
+<div class="app">
+<div id="stage"><div id="tools"><button id="b-buy" type="button" aria-haspopup="dialog">구매 목록</button><button id="lights" type="button" aria-pressed="false">불 끄기</button><button id="undo" type="button">되돌리기</button><button id="home" type="button">처음 시점</button></div><div id="tag"></div><figure id="ref" hidden><img alt=""><figcaption>따라 하는 예시</figcaption><button type="button" id="ref-x" aria-label="사진 닫기">×</button></figure><div id="help"><span class="hm">상품 끌기 옮기기</span><span class="hm">빈 곳 끌기 둘러보기</span><span class="hm"><kbd>Shift</kbd>높이</span><span class="hm"><kbd>R</kbd>돌리기</span><span class="ht">한 손가락 둘러보기 · 두 손가락 확대 · 상품 끌기 옮기기</span></div></div>
+
+<aside id="side">
+<div class="tabs" role="tablist" aria-label="보기 고르기"><button type="button" role="tab" id="tab-edit" aria-selected="true" aria-controls="pn-edit">직접 꾸미기</button><button type="button" role="tab" id="tab-ai" aria-selected="false" aria-controls="pn-ai">AI 꾸미기</button><button type="button" role="tab" id="tab-gal" aria-selected="false" aria-controls="pn-gal">다른 수조</button></div>
+<div id="pn-edit" role="tabpanel" aria-labelledby="tab-edit">
+<section class="pane" id="selsec"><h2>선택한 상품</h2><div id="sel"></div></section>
+<section class="pane" id="checksec"><h2>점검 <span id="ck-sum"></span></h2><ul id="checks"></ul></section>
+<section class="pane" id="libsec"><h2>상품</h2>
+<div class="capbox"><input id="cap-file" class="vh" type="file" accept="image/*" multiple disabled><label for="cap-file" id="b-cap" class="btnlike" aria-disabled="true">캡처로 상품 넣기<span class="soon">곧 열려요</span></label><p class="note">쿠팡 상품 화면과 크기표를 캡처해서 올리면 AI가 이름·가격·크기를 읽고, 비슷한 3D 모양을 실제 크기로 만들어 줘요</p><p id="cap-msg" class="note" aria-live="polite"></p><button type="button" id="cap-stop" class="linkbtn" hidden>그만하기</button><button type="button" id="cap-manual" class="linkbtn" hidden>직접 넣기 열기</button></div>
+<div id="lib"></div>
+<p class="note" style="margin-top:12px">넣기를 누르거나 수조로 끌어다 놓아요. 크기는 판매 페이지 표기, 가격은 12월 19일 쿠팡 기준이에요</p>
+<details id="addbox">
+<summary>읽은 내용 확인 · 직접 넣기</summary>
+<p class="note">캡처를 올리면 AI가 아래 칸을 채워요. 캡처가 없으면 판매 페이지를 보고 직접 적어도 돼요</p>
+<form id="addf" novalidate>
+<div class="full capprev" id="f-prev" hidden><img alt="잘라 낸 상품 사진"><div><b id="f-prev-t"></b><span id="f-prev-s"></span></div></div>
+<div class="full"><label for="f-name">상품 이름</label><input id="f-name" name="f-name" autocomplete="off"></div>
+<div><label for="f-shape">3D 모양</label><select id="f-shape" name="f-shape"></select></div>
+<div><label for="f-price">가격 (원)</label><input id="f-price" name="f-price" type="number" inputmode="numeric" min="0"></div>
+<div><label for="f-w">가로 (cm)</label><input id="f-w" name="f-w" type="number" inputmode="decimal" min="0" step="0.1"></div>
+<div><label for="f-d">앞뒤 (cm)</label><input id="f-d" name="f-d" type="number" inputmode="decimal" min="0" step="0.1"></div>
+<div><label for="f-h">높이 (cm)</label><input id="f-h" name="f-h" type="number" inputmode="decimal" min="0" step="0.1"></div>
+<div><label for="f-ramp">계단 길이 (cm, 육지만)</label><input id="f-ramp" name="f-ramp" type="number" inputmode="decimal" min="0" step="0.1"></div>
+<div class="full"><label for="f-link">판매 페이지 링크 (선택)</label><input id="f-link" name="f-link" type="url" inputmode="url" placeholder="https://"><p class="note" style="margin-top:4px">비워 두면 쿠팡 검색으로 이어져요</p></div>
+<div class="full"><label for="f-img">상품 사진 (캡처가 없을 때)</label><input id="f-img" name="f-img" type="file" accept="image/*"></div>
+<div class="full"><label class="chk"><input type="checkbox" id="f-own"> 이미 갖고 있어요</label></div>
+<div class="full acts"><button type="submit" value="place">수조에 넣기</button><button type="submit" value="list">목록에만 넣기</button></div>
+<div class="full"><p id="f-err" class="err" role="alert"></p></div>
+</form>
+</details>
+</section>
+<section class="pane" id="tanksec"><h2>수조</h2>
+<div class="field" style="margin:0 0 16px"><label for="t-name">이름</label><input id="t-name" maxlength="20" autocomplete="off"></div>
+<div id="presets" class="chips" role="group" aria-label="자 단위로 수조 크기 고르기"></div>
+<p class="note">자 버튼은 흔한 크기로 채워요. 실제 수조와 다르면 숫자를 고치면 돼요</p>
+<form id="tankf" novalidate>
+<div><label for="t-w">가로 (cm)</label><input id="t-w" type="number" inputmode="decimal" step="0.5"></div>
+<div><label for="t-d">앞뒤 (cm)</label><input id="t-d" type="number" inputmode="decimal" step="0.5"></div>
+<div><label for="t-h">높이 (cm)</label><input id="t-h" type="number" inputmode="decimal" step="0.5"></div>
+<div><label for="t-s">바닥재 두께 (cm)</label><input id="t-s" type="number" inputmode="decimal" step="0.5"></div>
+<div><label for="t-water">물높이 (cm, 유리 바닥부터)</label><input id="t-water" type="number" inputmode="decimal" step="0.5"></div>
+<div><label for="t-shell">등껍질 길이 (cm)</label><input id="t-shell" type="number" inputmode="decimal" step="0.5"></div>
+</form>
+<p id="t-err" class="err" role="alert"></p>
+<div id="subst"></div>
+<div class="frow planact"><button id="plan-copy" type="button">이 수조 복사</button><button id="plan-del" type="button">이 수조 지우기</button></div>
+<p class="note" id="plan-msg" aria-live="polite"></p>
+</section>
+<div class="pane">
+<p class="note" id="disc" hidden>이 페이지의 상품 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<button id="b-json" class="linkbtn" type="button" hidden>상품 목록 JSON 복사</button>
+<p id="json-msg" class="note"></p>
+<textarea id="json-out" hidden readonly aria-label="상품 목록 JSON"></textarea>
+</div>
+</div>
+<div id="pn-ai" role="tabpanel" aria-labelledby="tab-ai" hidden>
+<section class="pane">
+<h2>AI 꾸미기<span class="soon">곧 열려요</span></h2>
+<p class="note">거북이 정보와 지금 수조를 AI에게 보내면, 이 거북이가 더 좋아하게 물건을 직접 옮겨 놓고 왜 그렇게 했는지 알려줘요. 내 물건을 먼저 쓰고, 꼭 필요한 것만 사라고 해요</p>
+<p class="note" style="margin-top:8px">그동안은 직접 꾸미기 탭의 점검 목록을 보면서 옮겨 볼 수 있어요</p>
+<div hidden>
+<form id="tf" class="grid2" novalidate>
+<div class="full"><label for="t-sp">거북이 종류</label><input id="t-sp" maxlength="30" placeholder="예: 세줄머드터틀"></div>
+<div><label for="t-g">무게 (g)</label><input id="t-g" type="number" inputmode="decimal" min="0" max="50000"></div>
+<div><label for="t-age">나이 (개월)</label><input id="t-age" type="number" inputmode="decimal" min="0" max="1200"></div>
+<div class="full"><label for="t-note">요즘 모습</label><textarea id="t-note" rows="3" maxlength="400" placeholder="예: 육지에 한 번도 안 올라가요. 올려 줘도 바로 내려가요"></textarea></div>
+</form>
+<button id="b-ai" class="primary" type="button">AI가 꾸며 주기</button>
+<p id="ai-msg" class="note" aria-live="polite"></p>
+<div id="ai-out" hidden></div>
+<p class="note" style="margin-top:12px">AI가 옮긴 배치는 참고용이에요. 아파 보이면 파충류를 보는 동물병원에 물어봐요</p>
+</div>
+</section>
+</div>
+<div id="pn-gal" role="tabpanel" aria-labelledby="tab-gal" hidden>
+<section class="pane">
+<h2>다른 수조</h2>
+<p class="note">예시를 고르면 내 수조 크기에 맞춰 그대로 꾸며요. 내 여과기·히터·램프는 그대로 쓰고, 없는 물건은 쿠팡에서 찾을 수 있게 검색 링크를 달아요</p>
+<div id="look-out" hidden></div>
+<ul id="look-list"></ul>
+<div class="ladd">
+<div class="lname">찾은 수조 사진으로 만들기<span class="soon">곧 열려요</span></div>
+<p class="note">인스타나 유튜브에서 본 수조를 캡처해서 올리면, AI가 사진 속 물건과 자리를 읽어서 카드로 만들어 줘요</p>
+<input id="look-file" class="vh" type="file" accept="image/*" disabled><label for="look-file" id="b-look" class="btnlike" aria-disabled="true">수조 사진 올리기</label>
+<p id="look-msg" class="note" aria-live="polite"></p>
+<button type="button" id="look-stop" class="linkbtn" hidden>그만하기</button>
+</div>
+</section>
+</div>
+</aside>
+</div>
+
+<dialog id="buydlg" aria-labelledby="buy-title">
+<div class="bhead"><div><h2 id="buy-title">구매 목록</h2><p id="buy-sub" class="note"></p></div><button type="button" id="buy-x" aria-label="구매 목록 닫기">×</button></div>
+<ul id="buy-list"></ul>
+<p id="buy-empty" class="bempty" hidden>살 게 없어요. 이 수조에 놓은 건 다 갖고 있는 물건이에요</p>
+<div class="bfoot"><div id="buy-sum" class="bsum"></div><p id="buy-note" class="note"></p><p id="buy-disc" class="note" hidden>이 목록의 상품 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><p id="buy-msg" class="note" aria-live="polite"></p></div>
+</dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
