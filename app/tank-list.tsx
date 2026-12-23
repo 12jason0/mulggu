@@ -16,10 +16,10 @@ export function TankList({ heading: H, skip }: { heading: 'h2' | 'h3'; skip?: st
     <ul className="tanks">
       {looks.filter((l) => l.id !== skip).map((l) => (
         <li key={l.id}>
-          <Link className="tank" href={`/tanks/${l.id}`}>
+          <Link className="tank photo" href={`/tanks/${l.id}`}>
             <img src={l.img} alt={l.alt} loading="lazy" />
             <div>
-              <H>{l.name}</H>
+              <H className="hand">{l.name}</H>
               <p>
                 {cm(l.size)}, 물 {l.depth}cm, {l.floor}
               </p>
